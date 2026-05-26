@@ -9,7 +9,7 @@
 Ubuntu 23.04+ / Python 3.11+ 的系统 Python 默认禁止 `pip install`。
 
 **修复任选一**：
-- （推荐）用 venv：`./scripts/install.sh`（默认就走 venv）
+- （推荐）用 venv：`./install.sh`（默认就走 venv）
 - 装到用户目录：`pip install --user --break-system-packages ...`
 
 ### `pip` 下载 wheel 失败 / 401 / 404
@@ -20,7 +20,7 @@ GitHub Release 私有仓库下载需要认证。
 
 ```bash
 export GITHUB_TOKEN=ghp_xxx
-./scripts/install.sh
+./install.sh
 ```
 
 ### `ImportError: libxxx.so` (例如 librclpy / libfastrtps)
@@ -44,13 +44,13 @@ source /opt/ros/humble/setup.bash
 
 ```bash
 uname -m                       # 查本机架构
-./scripts/install.sh           # 让脚本自动选
+./install.sh           # 让脚本自动选
 ```
 
 如果脚本选错，可强制：
 
 ```bash
-./scripts/install.sh --arch aarch64
+./install.sh --arch aarch64
 ```
 
 ### 装完后 `import astribot_sdk` 报 `ModuleNotFoundError`
@@ -178,7 +178,7 @@ bot.move_to_home()
 
 ## <a id="error-codes"></a>异常类索引
 
-完整列表见 [DEVELOPMENT.md#错误处理](DEVELOPMENT.md#错误处理)。catch 顺序建议：
+完整列表见 [development.md#错误处理](development.md#错误处理)。catch 顺序建议：
 
 ```python
 try:

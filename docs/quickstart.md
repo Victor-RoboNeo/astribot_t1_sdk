@@ -8,7 +8,7 @@
 
 ## 前置条件
 
-- SDK 已经装好（见 [INSTALL.md](INSTALL.md)）
+- SDK 已经装好（见 [installation.md](installation.md)）
 - 本机连入了机器人局域网（IP 是 `192.168.0.x`）
 - 机器人 RK 主板已上电、SDK server 已激活
 
@@ -18,7 +18,7 @@
 python -c "from astribot_sdk import Astribot; bot = Astribot(); print('connected'); bot.shutdown()"
 ```
 
-打印 `connected` 即通；红字 banner 见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
+打印 `connected` 即通；红字 banner 见 [troubleshooting.md](troubleshooting.md)。
 
 ## 拷出示例
 
@@ -64,7 +64,7 @@ bot.release_control()
 python my_first_demo.py
 ```
 
-> 提示：上述代码隐式做了非常多事情：建立 zenoh 链路、拿到机器人 profile、加载本地运动学引擎、注册控制权租约。如果你想理解这些，看 [DEVELOPMENT.md](DEVELOPMENT.md)。
+> 提示：上述代码隐式做了非常多事情：建立 zenoh 链路、拿到机器人 profile、加载本地运动学引擎、注册控制权租约。如果你想理解这些，看 [development.md](development.md)。
 
 ## 示例索引
 
@@ -130,5 +130,5 @@ python 999-stop_robot.py
 
 ## 下一步
 
-- 想深入 SDK 架构、自己写复杂应用 → [DEVELOPMENT.md](DEVELOPMENT.md)
-- 遇到错误 → [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+- 想深入 SDK 架构、自己写复杂应用 → [development.md](development.md)
+- 遇到错误 → [troubleshooting.md](troubleshooting.md)

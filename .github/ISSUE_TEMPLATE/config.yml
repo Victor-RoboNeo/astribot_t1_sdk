@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 商务合作 / 授权咨询
+    url: mailto:licensing@astribot.com
+    about: 购买授权、商务合作请发邮件，不要在 GitHub 提 issue。
+  - name: 安全漏洞披露
+    url: mailto:security@astribot.com
+    about: 安全相关问题请走私信邮件，不要公开提交 issue。

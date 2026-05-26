@@ -243,5 +243,5 @@ SDK client 可以跑在与机器人同局域网（192.168.0.0/24）的任意一�
 ## 还想看什么
 
 - 完整 API 参考：每个公开方法都有 docstring，IDE 里 hover 即可
-- 错误码 → 文案对照表：[TROUBLESHOOTING.md](TROUBLESHOOTING.md#error-codes)
-- 历史变更：[CHANGELOG.md](CHANGELOG.md)
+- 错误码 → 文案对照表：[troubleshooting.md](troubleshooting.md#error-codes)
+- 历史变更：[CHANGELOG.md](../CHANGELOG.md)

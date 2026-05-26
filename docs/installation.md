@@ -16,7 +16,7 @@
 ```bash
 git clone https://github.com/astribot/sdk-release.git
 cd sdk-release
-./scripts/install.sh
+./install.sh
 ```
 
 `install.sh` 会做这几件事：
@@ -36,7 +36,7 @@ cd sdk-release
 ### 想装到全局 Python 而不是 venv
 
 ```bash
-./scripts/install.sh --no-venv
+./install.sh --no-venv
 ```
 
 注意：装到全局 Python 时，会要求 `pip install --user`；如果 OS 自带的 Python 受 `externally-managed-environment` 限制，请加 `--break-system-packages` 或自行创建虚拟环境。
@@ -44,7 +44,7 @@ cd sdk-release
 ### 想装到指定 Python 版本
 
 ```bash
-./scripts/install.sh --python python3.10
+./install.sh --python python3.10
 ```
 
 ### 装离线（机器人现场无外网）
@@ -52,10 +52,10 @@ cd sdk-release
 把仓库连同 `./.cache_wheels/` 一起 rsync 到目标机器，然后：
 
 ```bash
-./scripts/install.sh --offline
+./install.sh --offline
 ```
 
-`--offline` 模式不联网下载 wheel，从 `./.cache_wheels/` 找。第一次在有网机器上跑 `./scripts/install.sh --download-only` 可以预下载缓存。
+`--offline` 模式不联网下载 wheel，从 `./.cache_wheels/` 找。第一次在有网机器上跑 `./install.sh --download-only` 可以预下载缓存。
 
 ## 手动安装（不用脚本）
 
@@ -92,7 +92,7 @@ cd my_examples
 python 100-get_robot_properties.py
 ```
 
-如果连不上机器人，会看到红色提示如 `Cannot reach robot LAN (no 192.168.0.x address)` —— 这说明你**还没**接入机器人局域网，但 SDK 装的本身没问题。具体见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
+如果连不上机器人，会看到红色提示如 `Cannot reach robot LAN (no 192.168.0.x address)` —— 这说明你**还没**接入机器人局域网，但 SDK 装的本身没问题。具体见 [troubleshooting.md](troubleshooting.md)。
 
 ## 卸载
 
@@ -109,14 +109,14 @@ pip uninstall astribot-sdk astribot-link astribot-deps
 ```bash
 cd sdk-release
 git pull origin main
-./scripts/install.sh --upgrade
+./install.sh --upgrade
 ```
 
 `--upgrade` 会强制重装新 wheel（即使版本号相同）。
 
 ## 常见安装问题
 
-集中放在 [TROUBLESHOOTING.md#install](TROUBLESHOOTING.md#install) 里。最常见的几个：
+集中放在 [troubleshooting.md#install](troubleshooting.md#install) 里。最常见的几个：
 
 - `error: externally-managed-environment` → 用 venv 或加 `--break-system-packages`
 - `pip install` 不到 wheel → 检查 GitHub token / 网络，或用 `--offline` 模式
