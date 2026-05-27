@@ -23,7 +23,10 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # Defaults
 # ---------------------------------------------------------------------------
-RELEASE_REPO="${ASTRIBOT_RELEASE_REPO:-astribot/sdk-release}"
+# NOTE: this default points at the test repository during pre-release.
+# When the production repo (astribot_sdk_release) goes live, switch this
+# default to it so customers don't need to set ASTRIBOT_RELEASE_REPO.
+RELEASE_REPO="${ASTRIBOT_RELEASE_REPO:-Astribot-Dev/astribot_sdk_test}"
 VENV_DIR="${ASTRIBOT_VENV:-./venv}"
 CACHE_DIR="./.cache_wheels"
 
@@ -77,14 +80,24 @@ echo "[install] target: ${PY_TAG} on linux_${ARCH}"
 # Resolve release tag (latest if not given)
 # ---------------------------------------------------------------------------
 if [ "${OFFLINE}" -eq 0 ] && [ -z "${RELEASE_TAG}" ]; then
-    if command -v gh >/dev/null 2>&1; then
-        RELEASE_TAG="$(gh release view --repo "${RELEASE_REPO}" --json tagName -q .tagName 2>/dev/null || true)"
+    if ! command -v gh >/dev/null 2>&1; then
+        echo "[install] 'gh' CLI is required to resolve release info from a private repo." >&2
+        echo "[install] Install with: https://cli.github.com/  then run 'gh auth login'." >&2
+        exit 6
     fi
-    if [ -z "${RELEASE_TAG}" ]; then
-        # Fallback: anonymous GitHub API (only works for public repos)
-        RELEASE_TAG="$(curl -fsSL "https://api.github.com/repos/${RELEASE_REPO}/releases/latest" | \
-            grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')"
+    # gh prints to stderr on auth/repo errors; capture both so we can show
+    # the user the real reason instead of silently falling back.
+    if ! GH_RELEASE_OUT="$(gh release view --repo "${RELEASE_REPO}" --json tagName -q .tagName 2>&1)"; then
+        echo "[install] failed to query latest release of ${RELEASE_REPO}:" >&2
+        echo "${GH_RELEASE_OUT}" >&2
+        echo "[install] hints:" >&2
+        echo "  - 'gh auth status' to verify login" >&2
+        echo "  - 'gh repo view ${RELEASE_REPO}' to verify access" >&2
+        echo "  - 'gh release list --repo ${RELEASE_REPO}' to see if any release exists" >&2
+        echo "[install] or pass --version vX.Y.Z explicitly to skip auto-detection." >&2
+        exit 5
     fi
+    RELEASE_TAG="${GH_RELEASE_OUT}"
 fi
 if [ "${OFFLINE}" -eq 0 ]; then
     if [ -z "${RELEASE_TAG}" ]; then
@@ -105,10 +118,13 @@ if [ "${OFFLINE}" -eq 0 ]; then
         exit 6
     fi
     echo "[install] downloading wheels from ${RELEASE_REPO} ${RELEASE_TAG}..."
+    # Two patterns: one matches platform wheels (astribot_sdk / astribot_deps),
+    # one matches pure-Python wheels (astribot_link is py3-none-any).
     gh release download "${RELEASE_TAG}" \
         --repo "${RELEASE_REPO}" \
         --dir "${CACHE_DIR}" \
         --pattern "astribot_*-${PY_TAG}-${PY_TAG}-linux_${ARCH}.whl" \
+        --pattern "astribot_*-py3-none-any.whl" \
         --clobber
 fi
 
@@ -122,7 +138,11 @@ fi
 # ---------------------------------------------------------------------------
 need=("astribot_deps" "astribot_link" "astribot_sdk")
 for pkg in "${need[@]}"; do
-    if ! ls "${CACHE_DIR}/${pkg}-"*-${PY_TAG}-${PY_TAG}-linux_${ARCH}.whl >/dev/null 2>&1; then
+    # Accept either a platform wheel (cp310-cp310-linux_x86_64) or a
+    # pure-Python wheel (py3-none-any). astribot_link is currently pure
+    # Python while astribot_sdk / astribot_deps are platform wheels.
+    if ! ls "${CACHE_DIR}/${pkg}-"*-${PY_TAG}-${PY_TAG}-linux_${ARCH}.whl \
+            "${CACHE_DIR}/${pkg}-"*-py3-none-any.whl >/dev/null 2>&1; then
         echo "[install] missing ${pkg} wheel for ${PY_TAG} linux_${ARCH} in ${CACHE_DIR}" >&2
         echo "[install] run again without --offline, or download manually." >&2
         exit 7
