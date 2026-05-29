@@ -1,8 +1,10 @@
 # Astribot SDK
 
+> **完整在线文档**：<http://10.11.106.109:8000/>（局域网 MVP，公司内网可访问）
+
 > Astribot S1 / T1 等机型的统一控制 SDK 客户发布仓库。
 
-每次 SDK 发版，构建好的 wheel 会作为 GitHub Release 资产挂在本仓库；本仓库本体只保存安装脚本、文档和示例索引。
+每次 SDK 发版，构建好的 wheel 会作为 GitHub Release 资产挂在本仓库；本仓库本体只保存安装脚本、文档源（`docs/`）和示例。
 
 > 该仓库仅向获得授权的客户开放。如需访问请联系 Astribot 团队。
 
@@ -12,32 +14,33 @@
 
 > 系统要求：Linux x86_64 / aarch64，Python >= 3.10，与机器人在同一局域网（192.168.0.0/24）。
 
+### 前置依赖
+
 ```bash
-git clone https://github.com/Astribot-Dev/astribot_sdk_release.git
-cd astribot_sdk_release
+sudo apt update && sudo apt install -y curl
+gh auth login        # 选 HTTPS + Login with web browser
+```
+
+`gh` 用于私有仓库认证 + 列 release（`install.sh` 在缺 gh 或版本过低时会自动从官方 apt 源装一个）。`curl` 用于带进度条下载 wheel。
+
+### 安装
+
+```bash
+git clone https://github.com/Astribot-Dev/astribot_sdk.git
+cd astribot_sdk
 ./install.sh
 ```
 
-`install.sh` 会自动检测 OS / 架构 / Python 版本，从最新 GitHub Release 拉取匹配的 wheel，装到隔离的 Python 环境中。
+`install.sh` 把 wheel 装到**当前 Python 环境**（`python3` 解析到的那个）。要隔离请先 `conda activate` 或 `source venv/bin/activate` 再跑安装脚本。
 
 完成后跑一遍示例确认链路：
-
-完成后跑一遍示例确认链路（仓库自带 [examples/](examples/) 目录）：
 
 ```bash
 cd examples
 python 100-get_robot_properties.py
 ```
 
-或者把示例复制到自己的工作目录：
-
-```bash
-astribot-examples copy ./my_examples
-cd my_examples
-python 100-get_robot_properties.py
-```
-
-终端打印出机器人的关节自由度等信息即代表 SDK 已经能连上机器人。
+终端打印出机器人关节自由度等信息即代表 SDK 已经能连上机器人。
 
 ---
 
@@ -53,20 +56,25 @@ print(bot.get_current_joints_position())
 bot.release_control()
 ```
 
-更详细的代码模式见 [docs/quickstart.md](docs/quickstart.md) 和 [docs/development.md](docs/development.md)。
+更详细的代码模式见在线文档 [How-to](http://10.11.106.109:8000/docs/howto.html)。
 
 ---
 
 ## 文档导航
 
-| 我想... | 文档 |
-|---|---|
-| 装好 SDK 跑一个示例 | [docs/quickstart.md](docs/quickstart.md) |
-| 浏览全部示例代码 | [examples/](examples/) |
-| 详细了解每一步安装 / 系统要求 / 离线场景 | [docs/installation.md](docs/installation.md) |
-| 写自己的应用，理解 SDK 架构 | [docs/development.md](docs/development.md) |
-| 装的时候 / 跑的时候报错 | [docs/troubleshooting.md](docs/troubleshooting.md) |
-| 看新版本改了什么 | [CHANGELOG.md](CHANGELOG.md) |
+完整文档在线版：<http://10.11.106.109:8000/>。GitHub 仓库内 `docs/` 是同一份内容的 markdown 源，可直接在 GitHub 网页浏览。
+
+| 我想... | 在线文档章节 | 仓库源文件 |
+|---|---|---|
+| 了解 SDK 定位与授权说明 | [About](http://10.11.106.109:8000/docs/about.html) | [docs/about.md](docs/about.md) |
+| 装好 SDK 跑通第一个程序 | [Getting Started](http://10.11.106.109:8000/docs/getting_started.html) | [docs/getting_started.md](docs/getting_started.md) |
+| 理解控制权 / 坐标系 / WBC | [Concepts](http://10.11.106.109:8000/docs/concepts.html) | [docs/concepts.md](docs/concepts.md) |
+| 写应用、查代码模式 | [How-to](http://10.11.106.109:8000/docs/howto.html) | [docs/howto.md](docs/howto.md) |
+| 报错排查 / 异常处理 | [Troubleshooting](http://10.11.106.109:8000/docs/troubleshooting.html) | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| 升级与版本兼容 | [Upgrade](http://10.11.106.109:8000/docs/upgrade.html) | [docs/upgrade.md](docs/upgrade.md) |
+| 完整 API 签名与参数 | [API Reference](http://10.11.106.109:8000/api/astribot.html) | （自动生成，无源 markdown） |
+| 浏览全部示例代码 | --- | [examples/](examples/) |
+| 看新版本改了什么 | --- | [CHANGELOG.md](CHANGELOG.md) |
 
 ---
 
@@ -86,9 +94,7 @@ bot.release_control()
 ## 升级到新版本
 
 ```bash
-cd astribot_sdk_release
-git pull
-./install.sh --upgrade
+cd astribot_sdk && git pull && ./install.sh --upgrade
 ```
 
 历史版本可在本仓库的 [Releases](../../releases) 页查看。
@@ -106,7 +112,3 @@ git pull
 ## License
 
 本 SDK 二进制在私有许可下分发，使用前请阅读 [LICENSE](LICENSE) 文件。客户被授予在已购买的 Astribot 机器人上运行 SDK 的权利，**不**包括反编译、再分发、二次售卖。
-
----
-
-> English version: see [README.en.md](README.en.md) (TBD)
