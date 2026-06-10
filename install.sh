@@ -142,7 +142,7 @@ EOF
     gh_key=/etc/apt/keyrings/githubcli-archive-keyring.gpg
     ok=0
     for i in 1 2 3; do
-        if sudo bash -c "curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 15 \
+        if sudo bash -c "curl -fsSL --tls-max 1.2 --retry 3 --retry-delay 2 --connect-timeout 15 \
             https://cli.github.com/packages/githubcli-archive-keyring.gpg \
             | dd of=${gh_key} 2>/dev/null" \
             && sudo test -s "${gh_key}"; then
@@ -280,16 +280,40 @@ if [ "${OFFLINE}" -eq 0 ]; then
     # gh api ships its own jq engine via --jq, so we don't need system jq.
     # Output is one TAB-separated 'name<TAB>url' line per asset.
     token="$(gh auth token)"
+    # Each wheel is 50-200 MB and the download crosses the public internet
+    # to objects.githubusercontent.com (S3). Some networks (corporate proxy,
+    # cross-Pacific links) will drop the TLS handshake mid-transfer
+    # (curl error 35 "unexpected eof"). Retry the whole download a few
+    # times before giving up.
+    download_one() {
+        local _name="$1" _url="$2" _attempt
+        for _attempt in 1 2 3; do
+            if curl -fL --progress-bar \
+                --tls-max 1.2 \
+                --retry 5 --retry-delay 3 --retry-all-errors \
+                --connect-timeout 15 \
+                -H "Authorization: token ${token}" \
+                -H "Accept: application/octet-stream" \
+                -o "${CACHE_DIR}/${_name}" \
+                "${_url}"; then
+                return 0
+            fi
+            echo "[install] download ${_name} attempt ${_attempt} failed; retrying..." >&2
+            sleep 5
+        done
+        return 1
+    }
+
     while IFS=$'\t' read -r name url; do
         [ -z "${name}" ] && continue
         if [[ "${name}" =~ ${plat_regex} ]] || [[ "${name}" =~ ${pure_regex} ]]; then
             echo "[install] downloading ${name}"
-            curl -fL --progress-bar \
-                -H "Authorization: token ${token}" \
-                -H "Accept: application/octet-stream" \
-                -o "${CACHE_DIR}/${name}" \
-                "${url}" || {
-                echo "[install] failed to download ${name}" >&2
+            download_one "${name}" "${url}" || {
+                echo "[install] failed to download ${name} after retries" >&2
+                echo "[install] hints:" >&2
+                echo "  - check network reachability to objects.githubusercontent.com" >&2
+                echo "  - try './install.sh' again (transient TLS drops are common cross-Pacific)" >&2
+                echo "  - or pre-download wheels and run with --offline" >&2
                 exit 7
             }
         fi

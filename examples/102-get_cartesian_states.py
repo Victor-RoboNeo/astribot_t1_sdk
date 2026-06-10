@@ -37,6 +37,7 @@ from astribot_sdk import Astribot
 if __name__ == '__main__':
     # Connect astribot
     astribot = Astribot()
+    astribot.release_control()
     current_cartesian_pose = astribot.get_current_cartesian_pose(frame=astribot.world_frame_name)
     desired_cartesian_pose = astribot.get_desired_cartesian_pose(frame=astribot.chassis_frame_name)
 

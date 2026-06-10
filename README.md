@@ -56,23 +56,23 @@ print(bot.get_current_joints_position())
 bot.release_control()
 ```
 
-更详细的代码模式见在线文档 [How-to](http://10.11.106.109:8000/docs/howto.html)。
+更详细的代码模式见在线文档 [操作指南](http://10.11.106.109:8000/docs/zh/howto.html)。
 
 ---
 
 ## 文档导航
 
-完整文档在线版：<http://10.11.106.109:8000/>。GitHub 仓库内 `docs/` 是同一份内容的 markdown 源，可直接在 GitHub 网页浏览。
+完整文档在线版：<http://10.11.106.109:8000/>（右上角"地球"按钮可切换中 / 英）。GitHub 仓库内 `docs/zh/` 是同一份内容的 markdown 源，可直接在 GitHub 网页浏览。
 
 | 我想... | 在线文档章节 | 仓库源文件 |
 |---|---|---|
-| 了解 SDK 定位与授权说明 | [About](http://10.11.106.109:8000/docs/about.html) | [docs/about.md](docs/about.md) |
-| 装好 SDK 跑通第一个程序 | [Getting Started](http://10.11.106.109:8000/docs/getting_started.html) | [docs/getting_started.md](docs/getting_started.md) |
-| 理解控制权 / 坐标系 / WBC | [Concepts](http://10.11.106.109:8000/docs/concepts.html) | [docs/concepts.md](docs/concepts.md) |
-| 写应用、查代码模式 | [How-to](http://10.11.106.109:8000/docs/howto.html) | [docs/howto.md](docs/howto.md) |
-| 报错排查 / 异常处理 | [Troubleshooting](http://10.11.106.109:8000/docs/troubleshooting.html) | [docs/troubleshooting.md](docs/troubleshooting.md) |
-| 升级与版本兼容 | [Upgrade](http://10.11.106.109:8000/docs/upgrade.html) | [docs/upgrade.md](docs/upgrade.md) |
-| 完整 API 签名与参数 | [API Reference](http://10.11.106.109:8000/api/astribot.html) | （自动生成，无源 markdown） |
+| 了解 SDK 定位与授权说明 | [前言](http://10.11.106.109:8000/docs/zh/about.html) | [docs/zh/about.md](docs/zh/about.md) |
+| 装好 SDK 跑通第一个程序 | [快速入门](http://10.11.106.109:8000/docs/zh/getting_started.html) | [docs/zh/getting_started.md](docs/zh/getting_started.md) |
+| 理解控制权 / 坐标系 / WBC | [核心概念](http://10.11.106.109:8000/docs/zh/concepts.html) | [docs/zh/concepts.md](docs/zh/concepts.md) |
+| 写应用、查代码模式 | [操作指南](http://10.11.106.109:8000/docs/zh/howto.html) | [docs/zh/howto.md](docs/zh/howto.md) |
+| 报错排查 / 异常处理 | [错误处理与故障排查](http://10.11.106.109:8000/docs/zh/troubleshooting.html) | [docs/zh/troubleshooting.md](docs/zh/troubleshooting.md) |
+| 升级与版本兼容 | [升级与版本兼容](http://10.11.106.109:8000/docs/zh/upgrade.html) | [docs/zh/upgrade.md](docs/zh/upgrade.md) |
+| 完整 API 签名与参数 | [API 参考](http://10.11.106.109:8000/api/index.html) | （自动生成，无源 markdown） |
 | 浏览全部示例代码 | --- | [examples/](examples/) |
 | 看新版本改了什么 | --- | [CHANGELOG.md](CHANGELOG.md) |
 
