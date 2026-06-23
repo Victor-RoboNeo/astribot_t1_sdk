@@ -80,7 +80,7 @@ if __name__ == "__main__":
     wait("Press Enter after User A confirms Phase 1...")
 
     # Release right arm for next phases
-    bot.release_control(lease_phase1)
+    bot.release_control(objects=["astribot_arm_right", "astribot_gripper_right"])
     ok("Right arm released")
 
     # ==================================================================
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     )
     ok("Left arm moved by User B")
 
-    bot.release_control(lease_phase2)
+    bot.release_control(objects=["astribot_arm_left"])
     ok("Left arm released")
 
     warn("Go to Terminal 1: tell User A that Phase 2 is done")
@@ -150,7 +150,7 @@ if __name__ == "__main__":
     warn("Go to Terminal 1: tell User A to try moving (should FAIL)")
     wait("After User A sees rejection, press Enter to release and finish...")
 
-    bot.release_control(lease_phase3)
+    bot.release_control(objects=["astribot_arm_left"])
     ok("Left arm released")
 
     sep("Demo Complete")

@@ -88,7 +88,7 @@ if __name__ == "__main__":
     warn("Expected: User B will be BLOCKED")
     wait("After User B sees 'BLOCKED', press Enter here to RELEASE left arm...")
 
-    bot.release_control(lease_phase1)
+    bot.release_control(objects=["astribot_arm_left", "astribot_gripper_left"])
     ok("Left arm RELEASED")
 
     warn("Go to Terminal 2: User B will acquire left arm now")
