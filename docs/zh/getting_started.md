@@ -11,49 +11,40 @@
 
 ## 安装
 
-安装只需 Python 3.10 + pip + unzip，**无需 gh、无需任何脚本**。wheel 以 zip 形式挂在 GitHub Releases。
-
-### 1. 确认架构与 Python 版本
+### 获取 release
 
 ```bash
-python3 --version    # 应为 3.10.x
-uname -m             # x86_64 或 aarch64
+git clone https://github.com/Astribot-Dev/astribot_sdk.git
+cd astribot_sdk
 ```
 
-### 2. 下载对应平台 zip
+仓库里有 README、安装脚本、文档源、示例；wheel 文件挂在 GitHub Releases。
 
-打开仓库的 **Releases** 页（浏览器登录 GitHub 即可，无需命令行），在最新版本下载与架构匹配的 zip：
-
-| `uname -m` | 下载文件 |
-|---|---|
-| `x86_64` | `astribot_sdk-<版本>-cp310-linux_x86_64.zip` |
-| `aarch64` | `astribot_sdk-<版本>-cp310-linux_aarch64.zip` |
-
-可选：下载同页 `SHA256SUMS.txt`，`sha256sum -c SHA256SUMS.txt` 校验完整性。
-
-### 3. 解压并安装
+### 一键安装
 
 ```bash
-unzip astribot_sdk-<版本>-cp310-linux_x86_64.zip
-cd astribot_sdk-<版本>-cp310-linux_x86_64
-pip install ./*.whl
+./install.sh
 ```
 
-`pip install ./*.whl` 一次装好 sdk + deps + link 三个 wheel，自动从 PyPI 补 numpy 等依赖，装到**当前激活的 Python 环境**。想隔离就先激活虚拟环境再装：
+脚本自动检测 OS / 架构 / Python，下载匹配 wheel，装到**当前激活的 Python 环境**。脚本不替你管虚拟环境 —— 想隔离就先 conda / venv 激活再跑：
 
 ```bash
 # conda
 conda activate my_env
-pip install ./*.whl
+./install.sh
 
 # venv
 python3 -m venv ./venv && source ./venv/bin/activate
-pip install ./*.whl
+./install.sh
 ```
 
 ### 升级与卸载
 
-升级：到 Releases 下载新版本 zip，解压后 `pip install --upgrade ./*.whl`。
+升级：
+
+```bash
+git pull && ./install.sh --upgrade
+```
 
 卸载：
 
@@ -73,15 +64,20 @@ python -c "import astribot_sdk; print(astribot_sdk.__version__)"
 
 ### 浏览 / 拷出 examples
 
-示例随 SDK 一起装进了 wheel，装好后用内置 CLI 拷一份到独立工作目录：
+仓库自带 `examples/` 目录，直接进去跑：
 
 ```bash
-astribot-examples copy ./my_examples
-cd my_examples
+cd examples
 python 100-get_robot_properties.py
 ```
 
-`astribot-examples list` 可查看清单。也可以直接在本仓库 GitHub 网页的 `examples/` 目录在线浏览。
+或拷一份到独立工作目录：
+
+```bash
+astribot-examples copy ./my_examples
+```
+
+`astribot-examples list` 可查看清单。
 
 ## 第一个程序
 

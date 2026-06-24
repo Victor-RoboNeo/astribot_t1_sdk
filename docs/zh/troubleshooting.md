@@ -76,13 +76,11 @@ logger.set_level("DEBUG")
 
 | 症状 | 原因 / 修复 |
 |---|---|
-| `error: externally-managed-environment` | 先激活一个 conda / venv 环境，再 `pip install ./*.whl` |
-| 在 Releases 看不到 / 下不了 zip | 浏览器未登录 GitHub，或账号未被授予本仓库访问权限，联系 Astribot 团队 |
-| `is not a supported wheel on this platform` | 下错架构的 zip，`uname -m` 确认后下对应的 x86_64 / aarch64 |
-| `ERROR: ... requires a different Python` | Python 不是 3.10，`python3 --version` 确认 |
+| `error: externally-managed-environment` | 激活一个 conda / venv 环境后再跑 install.sh |
+| 下载 wheel 401/404 | 私有仓库未授权，`gh auth login` |
 | `ImportError: libxxx.so` | 缺 ROS2 运行时，`sudo apt install ros-humble-rclpy` |
-| 装完 `ImportError: astribot_sdk` | 装到了别的 Python，用 `python -m pip install ./*.whl` 而不是裸 `pip` |
-| `pip install ./*.whl` 报找不到 numpy 等 | 当前环境无法访问 PyPI，确认网络或配置国内 pip 镜像源 |
+| `is not a supported wheel` | 架构不匹配，确认 `uname -m` |
+| 装完 `ImportError: astribot_sdk` | 装到了别的 Python，用 `python -m pip` 而不是 `pip` |
 
 ## 启动阶段问题
 

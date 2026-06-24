@@ -4,7 +4,7 @@
 
 > Astribot S1 / T1 等机型的统一控制 SDK 客户发布仓库。
 
-每次 SDK 发版，构建好的 wheel 会打包成 zip 作为 GitHub Release 资产挂在本仓库；本仓库本体只保存文档源（`docs/`）和示例。
+每次 SDK 发版，构建好的 wheel 会作为 GitHub Release 资产挂在本仓库；本仓库本体只保存安装脚本、文档源（`docs/`）和示例。
 
 > 该仓库仅向获得授权的客户开放。如需访问请联系 Astribot 团队。
 
@@ -12,45 +12,28 @@
 
 ## 5 分钟上手
 
-> 系统要求：Ubuntu 22.04（x86_64 / aarch64），Python 3.10，与机器人在同一局域网（192.168.0.0/24）。
+> 系统要求：Linux x86_64 / aarch64，Python >= 3.10，与机器人在同一局域网（192.168.0.0/24）。
 
-安装只需 Python 3.10 + pip + unzip，**无需 gh、无需任何脚本**。
-
-### 1. 确认你的架构
+### 前置依赖
 
 ```bash
-python3 --version    # 应为 3.10.x
-uname -m             # x86_64 或 aarch64
+sudo apt update && sudo apt install -y curl
+gh auth login        # 选 HTTPS + Login with web browser
 ```
 
-### 2. 下载对应平台的 zip
+`gh` 用于私有仓库认证 + 列 release（`install.sh` 在缺 gh 或版本过低时会自动从官方 apt 源装一个）。`curl` 用于带进度条下载 wheel。
 
-打开本仓库的 **[Releases](../../releases)** 页面（浏览器登录 GitHub 即可，无需命令行工具），在最新版本里下载与你架构匹配的那个：
-
-| 你的 `uname -m` | 下载文件 |
-|---|---|
-| `x86_64` | `astribot_sdk-<版本>-cp310-linux_x86_64.zip` |
-| `aarch64` | `astribot_sdk-<版本>-cp310-linux_aarch64.zip` |
-
-> 可选：下载同页的 `SHA256SUMS.txt`，用 `sha256sum -c SHA256SUMS.txt` 校验完整性。
-
-### 3. 解压并安装
+### 安装
 
 ```bash
-unzip astribot_sdk-<版本>-cp310-linux_x86_64.zip
-cd astribot_sdk-<版本>-cp310-linux_x86_64
-pip install ./*.whl
+git clone https://github.com/Astribot-Dev/astribot_sdk.git
+cd astribot_sdk
+./install.sh
 ```
 
-`pip install ./*.whl` 会一次装好 sdk + deps + link 三个 wheel，并自动从 PyPI 补 numpy 等依赖。装到**当前激活的 Python 环境**——要隔离请先 `conda activate` 或 `source venv/bin/activate` 再安装。
+`install.sh` 把 wheel 装到**当前 Python 环境**（`python3` 解析到的那个）。要隔离请先 `conda activate` 或 `source venv/bin/activate` 再跑安装脚本。
 
-### 4. 验证
-
-```bash
-python -c "import astribot_sdk; print(astribot_sdk.__version__)"
-```
-
-打印出版本号即安装成功。再跑一个示例确认能连上机器人：
+完成后跑一遍示例确认链路：
 
 ```bash
 cd examples
@@ -110,18 +93,8 @@ bot.release_control()
 
 ## 升级到新版本
 
-到 [Releases](../../releases) 页下载新版本的 zip，解压后在解压目录里重新安装即可（pip 会覆盖旧版本）：
-
 ```bash
-unzip astribot_sdk-<新版本>-cp310-linux_x86_64.zip
-cd astribot_sdk-<新版本>-cp310-linux_x86_64
-pip install --upgrade ./*.whl
-```
-
-卸载：
-
-```bash
-pip uninstall astribot-sdk astribot-link astribot-deps
+cd astribot_sdk && git pull && ./install.sh --upgrade
 ```
 
 历史版本可在本仓库的 [Releases](../../releases) 页查看。
