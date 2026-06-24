@@ -10,20 +10,19 @@
 
 ## 升级流程
 
+到 [Releases](../../../releases) 页下载新版本对应平台的 zip，解压后在解压目录重新安装：
+
 ```bash
-cd astribot_sdk && git pull
-./install.sh --upgrade
+unzip astribot_sdk-<新版本>-cp310-linux_x86_64.zip
+cd astribot_sdk-<新版本>-cp310-linux_x86_64
+pip install --upgrade ./*.whl
 ```
 
 升级前推荐 `bot.shutdown()` 关闭所有客户端进程。
 
 ## Breaking change 处理
 
-发布 MAJOR 版本时同步更新 CHANGELOG.md 的 "Breaking" 区块；提供迁移示例。客户应固定版本：
-
-```bash
-./install.sh --version v1.x.x
-```
+发布 MAJOR 版本时同步更新 CHANGELOG.md 的 "Breaking" 区块；提供迁移示例。要固定在某个版本，只需保留并安装对应版本的 zip，不要升级到新版即可。
 
 ## 兼容矩阵
 
