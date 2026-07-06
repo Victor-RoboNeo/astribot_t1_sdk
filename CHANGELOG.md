@@ -1,8 +1,16 @@
 # Changelog
 
-本文件由 CI 在每次 release tag 时自动追加最新 release section。手写条目放在 "Unreleased" 区块即可，CI 打包时会 promote 成正式 release 区块。
+本文件记录每个 release 的**客户可见**变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
+维护方式（模型 D：自动起草 + 人工删减）：
+
+1. 发版前在 GitLab 源仓库跑：
+   `python3 release/ci/gen_changelog.py --repo-root . --inject release/github/CHANGELOG.md`
+   它会扒上个 tag 到 HEAD 的 commit，按前缀分类，起草进下面的 `[Unreleased]`。
+2. 打开本文件，**删减/改写** `[Unreleased]`：删内部条目、把 `Other` 归类、改成客户看得懂的话。
+3. 发版时 `promote_changelog.py` 把 `[Unreleased]` 搬运成 `[vX.Y.Z]` 区块。
+
+> 不要让占位符或内部措辞漏到 release —— 这是给客户看的。
 
 ## [Unreleased]
 
@@ -12,17 +20,16 @@
 
 ### Fixed
 
-## [v2.10.1] - 2026-06-24
-### Added
-- _CI 在 release 时填入_
-
+## [v2.10.1] - 2026-07-06
 ### Changed
-- _CI 在 release 时填入_
-
-### Fixed
-- _CI 在 release 时填入_
+- 安装方式调整：不再使用 `install.sh` 脚本。改为在 Releases 页下载对应平台的
+  `astribot_sdk-<版本>-cp310-linux_<arch>.zip`，解压后 `pip install ./*.whl`。
+  客户侧不再依赖 GitHub CLI。详见 README 与安装文档。
 
 ---
 
-<!-- CI 在 tag 时把上面的 Unreleased section promote 到下面，并新建空的 Unreleased -->
+<!--
+发版流程见本文件顶部说明。promote_changelog.py 在 tag 时把上面的
+[Unreleased] 区块 promote 到这里，并新建空的 [Unreleased]。
+-->
 
