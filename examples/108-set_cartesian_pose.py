@@ -38,6 +38,7 @@ if __name__ == '__main__':
     rate = astribot.rate(freq)
 
     astribot.move_to_home()
+    astribot.set_wbc_collision_avoidance(False)
 
     names = [astribot.arm_left_name, astribot.arm_right_name]
     init_pose = astribot.get_desired_cartesian_pose(names=names)
