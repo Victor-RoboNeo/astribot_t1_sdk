@@ -17,7 +17,7 @@ import time
 
 import numpy as np
 
-from astribot_sdk import AstribotAudio
+from astribot_sdk import AstribotAudio, logger
 
 # Playback gain. The raw mic capture is quiet, so scale the samples up
 # before sending them to the speaker. Tune this if it is still too soft
@@ -42,7 +42,7 @@ def main():
             break
 
         # 2. Record a fixed 5 seconds (blocking, returns a numpy int16 array)
-        print("Record 5 seconds...")
+        logger.info("Record 5 seconds...")
         audio_chunk = audio.get_microphone_duration(seconds=5)
 
         # 2.5 Amplify the captured audio so playback is loud enough
@@ -52,12 +52,13 @@ def main():
         time.sleep(1)
 
         # 4. Play back the recorded audio (blocks until playback finishes)
-        print(f"Playback (gain x{GAIN})...")
+        logger.info(f"Playback (gain x{GAIN})...")
         audio.pub_speaker_duration(audio_chunk)
 
     # 5. Clean up and deactivate hardware
     audio.deactivate_audio()
     audio.shutdown()
+    logger.info("Example 304 finished")
 
 
 if __name__ == "__main__":

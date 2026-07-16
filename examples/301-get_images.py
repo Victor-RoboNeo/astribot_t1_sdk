@@ -28,8 +28,9 @@ Key Points
 
 import numpy as np
 
-from astribot_sdk import AstribotCamera
+from astribot_sdk import AstribotCamera, logger
 
+cam = None
 
 def image_callback(topic_name, msg, width, height, array: np.ndarray):
     """Callback invoked for each new color frame."""
@@ -42,20 +43,20 @@ if __name__ == "__main__":
     cam = AstribotCamera()
 
     # Activate camera service (idempotent, skips if already running)
-    print("Activating camera...")
+    logger.info("Activating camera...")
     cam.activate_camera()
 
-    print("Waiting for camera data...")
+    logger.info("Waiting for camera data...")
     if not cam.wait_for_frame(timeout=10.0):
-        print("Timeout: no camera data received. Is meta_camera running?")
+        logger.info("Timeout: no camera data received. Is meta_camera running?")
         exit(1)
 
-    print(f"Cameras online: {cam.camera_names()}")
+    logger.info(f"Cameras online: {cam.camera_names()}")
     print(f"Camera info: {cam.get_cameras_info()}")
 
     # Pick first available camera for callback demo
     target_camera = cam.camera_names()[0]
-    print(f"Subscribing to '{target_camera}' color stream...")
+    logger.info(f"Subscribing to '{target_camera}' color stream...")
     subscriber = cam.register_image_callback(
         target_camera, "color", image_callback, need_decode=True
     )
@@ -65,4 +66,4 @@ if __name__ == "__main__":
 
     # Deactivate camera service
     cam.deactivate_camera()
-    print("Camera deactivated.")
+    logger.info("Example 301 finished")

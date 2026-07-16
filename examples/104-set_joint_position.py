@@ -29,10 +29,7 @@ if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
     dt = 1.0 / freq
-    astribot = Astribot(freq=freq)
-
-    # Logger is available as astribot.logger
-    astribot.logger.set_level("INFO")
+    astribot = Astribot(node_name="example104", freq=freq)
 
     # Create rate object
     rate = astribot.rate(freq)

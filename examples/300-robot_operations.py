@@ -18,7 +18,7 @@ Usage:
     python examples/000-robot_operations.py
 """
 
-from astribot_sdk import AstribotOps
+from astribot_sdk import AstribotOps, logger
 
 
 def main():
@@ -72,6 +72,9 @@ def main():
             break
         else:
             print("Invalid input.")
+
+    ops.shutdown()
+    logger.info("Example 300 finished")
 
 
 if __name__ == "__main__":

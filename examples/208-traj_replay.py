@@ -30,15 +30,15 @@ from astribot_sdk import Astribot
 
 if __name__ == '__main__':
     # Connect astribot
+    astribot = Astribot(node_name="example208", freq=60)
+
     if len(sys.argv) !=2:
         Abs_Path= os.path.abspath(os.path.dirname(__file__))
         path_to_hdf5 = os.path.join(Abs_Path,"example_data","dancing.hdf5")
-        print(f"\033[33mNo HDF5 file given — using default: {path_to_hdf5}\033[0m")
+        astribot.logger.info(f"No HDF5 file given - using default: {path_to_hdf5}")
     else:
         path_to_hdf5 = sys.argv[1]
-        print(f"\033[32mThe path to the hdf5 file is: {path_to_hdf5}\033[0m")
-
-    astribot = Astribot(freq=60)
+        astribot.logger.info(f"The path to the hdf5 file is: {path_to_hdf5}")
     astribot.acquire_control(priority=0)
     astribot.move_to_home()
 
@@ -92,3 +92,4 @@ if __name__ == '__main__':
         astribot.move_joints_waypoints(names_list, waypoints, time_list, use_wbc=True, joy_controller=False)
 
     astribot.shutdown()
+    astribot.logger.info("Example 208 finished")

@@ -23,16 +23,15 @@ if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
     dt = 1.0 / freq
-    astribot = Astribot(freq=freq)
+    astribot = Astribot(node_name="example210", freq=freq)
     astribot.move_to_home()
-    astribot.logger.set_level("INFO")
 
     # Create rate object
     rate = astribot.rate(freq)
 
     names = [astribot.arm_right_name]
     torque_cmd = [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
-    print("###########################################################################\n"
+    astribot.logger.info("###########################################################################\n"
         "##    WARNING: CHECK robot safe, covers & grippers installed             ##\n"
         "##              >>>  Press Enter to enable Zero-G  <<<                   ##\n"
         "###########################################################################\n")
@@ -57,3 +56,5 @@ if __name__ == '__main__':
             astribot.stop_robot()
             break
         rate.sleep()
+
+    astribot.logger.info("Example 210 finished")

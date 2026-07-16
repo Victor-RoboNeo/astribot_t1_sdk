@@ -20,19 +20,20 @@ Overview
 4. sleep according to the set frequency and then enter the next loop
 """
 
-from tools.joy_tools import XboxController
-from astribot_sdk import Astribot
+from astribot_sdk import Astribot, XboxController
 
 if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
-    astribot = Astribot(freq=freq)
+    astribot = Astribot(node_name="example202", freq=freq)
 
     # Create rate object
     rate = astribot.rate(freq)
     joy_controller = XboxController(mode='chassis_control')
 
     pos_cmd = astribot.get_desired_joints_position([astribot.chassis_name])[0]
+
+    astribot.logger.info("Starting joystick chassis control (local frame), use the joystick to move the chassis")
     while astribot.ok():
         vel_cmd = joy_controller.get_vel()
         pos_cmd[0] += vel_cmd[0] / freq
@@ -40,3 +41,5 @@ if __name__ == '__main__':
         pos_cmd[2] += vel_cmd[2] / freq
         astribot.set_joints_position([astribot.chassis_name], [pos_cmd])
         rate.sleep()
+
+    astribot.logger.info("Example 202 finished")

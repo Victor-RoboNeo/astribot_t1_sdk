@@ -31,7 +31,7 @@ if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
     dt = 1.0 / freq
-    astribot = Astribot(freq=freq)
+    astribot = Astribot(node_name="example108", freq=freq)
     astribot.acquire_control(priority=0)
 
     # Create rate object
@@ -53,4 +53,4 @@ if __name__ == '__main__':
             break
         rate.sleep()
 
-    print("108 Set cartesian pose example finished.")
+    astribot.logger.info("Example 108 finished")

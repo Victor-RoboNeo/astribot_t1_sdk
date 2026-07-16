@@ -31,25 +31,65 @@ Example Output
    astribot_torso           +0.000  +0.000  +1.300 +0.000 +0.000 +0.000 +1.000
 """
 
-from tabulate import tabulate
 from astribot_sdk import Astribot
+
+
+# Map each body-part name to the Astribot attribute that returns it, so the
+# printed dict can be copy-pasted back into code as, e.g.,
+# {astribot.torso_name: [...], ...}.
+_NAME_TO_ATTR = {
+    "astribot_head": "head_name",
+    "astribot_torso": "torso_name",
+    "astribot_arm_left": "arm_left_name",
+    "astribot_arm_right": "arm_right_name",
+    "astribot_gripper_left": "effector_left_name",
+    "astribot_gripper_right": "effector_right_name",
+    "astribot_chassis": "chassis_name",
+}
+
+_BANNER_WIDTH = 44
+
+
+def format_result_dict(title, part_names, values):
+    """Format one metric as a copy-pasteable Python dict literal.
+
+    The title is centered in a fixed-width banner so every header line is the
+    same length, and each row is ``astribot.<name>_name: [v0, v1, ...],`` so
+    the block can be pasted straight into code.
+
+    Args:
+        title: Comment header describing the metric and its unit.
+        part_names: Body-part names, one per row.
+        values: List of per-part value lists.
+
+    Returns:
+        A formatted multi-line string.
+    """
+    header = f" {title} ".center(_BANNER_WIDTH, "=")
+    out = [header, "{"]
+    for name, vals in zip(part_names, values):
+        key = f"astribot.{_NAME_TO_ATTR[name]}" if name in _NAME_TO_ATTR else repr(name)
+        formatted = ", ".join(f"{v:.4f}" for v in vals)
+        out.append(f"    {key:<28}: [{formatted}],")
+    out.append("}")
+    return "\n".join(out)
+
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
+    astribot = Astribot(node_name="example102")
     astribot.release_control()
     current_cartesian_pose = astribot.get_current_cartesian_pose(frame=astribot.world_frame_name)
     desired_cartesian_pose = astribot.get_desired_cartesian_pose(frame=astribot.chassis_frame_name)
 
-    headers = ["Astribot parts' name", "x(m)", "y(m)", "z(m)", "qx", "qy", "qz", "qw"]
-    current_cartesian_table = []
-    desired_cartesian_table = []
-    for i in range(len(astribot.whole_body_names)):
-        current_cartesian_table.append([astribot.whole_body_names[i]+"(current)"] + current_cartesian_pose[i])
-        desired_cartesian_table.append([astribot.whole_body_names[i]+"(desired)"] + desired_cartesian_pose[i])
-    print(tabulate(current_cartesian_table, headers=headers, tablefmt="grid"))
-    print(tabulate(desired_cartesian_table, headers=headers, tablefmt="grid"))
+    # Units: position m, quaternion [qx qy qz qw]; each row is [x y z qx qy qz qw]
+    names = astribot.whole_body_names
+    print("\n" + format_result_dict(
+        "current pose - world frame", names, current_cartesian_pose))
+    print("\n" + format_result_dict(
+        "desired pose - chassis frame", names, desired_cartesian_pose))
 
-    while True:
-        pose = astribot.get_desired_cartesian_pose(names=[astribot.arm_left_name])
-        print(f"Current desired cartesian pose of {astribot.arm_left_name}: {pose[0]}")
+    pose = astribot.get_desired_cartesian_pose(names=[astribot.arm_left_name])
+    print(f"Current desired cartesian pose of {astribot.arm_left_name}: {pose[0]}")
+
+    astribot.logger.info("Example 102 finished")

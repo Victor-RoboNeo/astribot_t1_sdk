@@ -27,7 +27,7 @@ Key Points
 import cv2
 import numpy as np
 
-from astribot_sdk import AstribotCamera
+from astribot_sdk import AstribotCamera, logger
 
 IMAGE_SCALE_PERCENT = 60
 
@@ -83,15 +83,15 @@ def stitch_and_show(cam: AstribotCamera) -> None:
 if __name__ == "__main__":
     cam = AstribotCamera()
 
-    print("Activating camera...")
+    logger.info("Activating camera...")
     cam.activate_camera()
 
-    print("Waiting for camera data...")
+    logger.info("Waiting for camera data...")
     if not cam.wait_for_frame(timeout=10.0):
-        print("Timeout: no camera data received. Is meta_camera running?")
+        logger.info("Timeout: no camera data received. Is meta_camera running?")
         exit(1)
 
-    print(f"Cameras online: {cam.camera_names()}")
+    logger.info(f"Cameras online: {cam.camera_names()}")
 
     try:
         stitch_and_show(cam)
@@ -100,3 +100,4 @@ if __name__ == "__main__":
     finally:
         cv2.destroyAllWindows()
         cam.deactivate_camera()
+        logger.info("Example 302 finished")

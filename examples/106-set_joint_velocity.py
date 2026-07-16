@@ -28,7 +28,7 @@ from astribot_sdk import Astribot
 if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
-    astribot = Astribot(freq=freq)
+    astribot = Astribot(node_name="example106", freq=freq)
 
     # Create rate object
     rate = astribot.rate(freq)
@@ -52,3 +52,5 @@ if __name__ == '__main__':
                 break
         astribot.set_joints_velocity([astribot.effector_right_name], vel_list)
         rate.sleep()
+
+    astribot.logger.info("Example 106 finished")

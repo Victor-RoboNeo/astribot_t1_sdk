@@ -26,8 +26,7 @@ from astribot_sdk import Astribot
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
-    astribot.logger.set_level("INFO")
+    astribot = Astribot(node_name="example201")
 
     astribot.logger.info("Moving to home position")
     astribot.move_to_home()
@@ -44,19 +43,19 @@ if __name__ == '__main__':
     left_arm_cartesian_pose = left_arm_cartesian_pose[0]
     right_arm_cartesian_pose = right_arm_cartesian_pose[0]
 
-    left_arm_cartesian_pose[0] -= 0.08
-    right_arm_cartesian_pose[0] -= 0.08
-    command_list = [torso_cartesian_pose, left_arm_cartesian_pose, right_arm_cartesian_pose]
-    astribot.move_cartesian_pose(names, command_list, duration=1.0, use_wbc=True)
+    # left_arm_cartesian_pose[0] -= 0.08
+    # right_arm_cartesian_pose[0] -= 0.08
+    # command_list = [torso_cartesian_pose, left_arm_cartesian_pose, right_arm_cartesian_pose]
+    # astribot.move_cartesian_pose(names, command_list, duration=1.0, use_wbc=True)
 
     astribot.logger.info("Starting arm motion sequence (head will track)")
-    for idx in range(4):
+    for idx in range(6):
         if idx % 2 == 0:
-            left_arm_cartesian_pose[0] += 0.2
-            right_arm_cartesian_pose[1] += 0.2
+            left_arm_cartesian_pose[0] += 0.12
+            right_arm_cartesian_pose[1] += 0.05
         else:
-            left_arm_cartesian_pose[0] -= 0.2
-            right_arm_cartesian_pose[1] -= 0.2
+            left_arm_cartesian_pose[0] -= 0.12
+            right_arm_cartesian_pose[1] -= 0.05
         command_list = [torso_cartesian_pose, left_arm_cartesian_pose, right_arm_cartesian_pose]
         astribot.move_cartesian_pose(names, command_list, duration=1.1, use_wbc=True)
 

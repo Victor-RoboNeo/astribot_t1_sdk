@@ -27,7 +27,7 @@ if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
     dt = 1.0 / freq
-    astribot = Astribot(freq=freq)
+    astribot = Astribot(node_name="example110", freq=freq)
 
     # Create rate object
     rate = astribot.rate(freq)
@@ -52,3 +52,5 @@ if __name__ == '__main__':
         if t > 2 * np.pi:
             break
         rate.sleep()
+
+    astribot.logger.info("Example 110 finished")

@@ -19,7 +19,7 @@ from astribot_sdk import Astribot
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
+    astribot = Astribot(node_name="example999")
 
     move_to_home_thread = threading.Thread(target=astribot.move_to_home)
     move_to_home_thread.start()
@@ -32,3 +32,5 @@ if __name__ == '__main__':
 
     print(astribot.restart_robot())
     astribot.move_to_home(duration=2.0)
+
+    astribot.logger.info("Example 999 finished")

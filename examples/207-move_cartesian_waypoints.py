@@ -29,7 +29,7 @@ if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
     dt = 1.0 / freq
-    astribot = Astribot(freq=freq)
+    astribot = Astribot(node_name="example207", freq=freq)
     astribot.move_to_home()
 
     names = [astribot.torso_name, astribot.arm_left_name, astribot.arm_right_name]
@@ -47,3 +47,5 @@ if __name__ == '__main__':
 
     astribot.move_cartesian_waypoints(names, waypoints, time_list, use_wbc=True)
     astribot.move_to_home()
+
+    astribot.logger.info("Example 207 finished")

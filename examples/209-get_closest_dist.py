@@ -16,7 +16,7 @@ from astribot_sdk import Astribot
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
+    astribot = Astribot(node_name="example209")
 
     min_distance, link_A_name, link_B_name, \
         closest_point_on_A_of_torso_frame, \
@@ -28,3 +28,5 @@ if __name__ == '__main__':
     print(f"Link B name: {link_B_name}")
     print(f"Closest point pose on A of torso frame: {closest_point_on_A_of_torso_frame}")
     print(f"Closest point pose on B of torso frame: {closest_point_on_B_of_torso_frame}")
+
+    astribot.logger.info("Example 209 finished")

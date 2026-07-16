@@ -27,7 +27,7 @@ from astribot_sdk import Astribot
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
+    astribot = Astribot(node_name="example107")
 
     astribot.move_to_home()
     
@@ -44,4 +44,4 @@ if __name__ == '__main__':
     names, command_list = zip(*targets.items()) 
     astribot.move_cartesian_pose(list(names), list(command_list), duration=3.0, use_wbc=True)
 
-    print("107 Move to cartesian pose example finished.")
+    astribot.logger.info("Example 107 finished")

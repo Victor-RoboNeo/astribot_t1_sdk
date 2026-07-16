@@ -26,7 +26,7 @@ from astribot_sdk import Astribot
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
+    astribot = Astribot(node_name="example206")
     
     astribot.move_to_home()
 
@@ -44,3 +44,5 @@ if __name__ == '__main__':
 
     astribot.move_joints_waypoints(names, waypoints, time_list)
     astribot.move_to_home()
+
+    astribot.logger.info("Example 206 finished")

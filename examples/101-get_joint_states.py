@@ -36,57 +36,66 @@ Example Output
    astribot_torso                  +0.000                      +0.000                  +0.000                         +0.000                    +0.000                    +0.000                    +0.000
 """
 
-from tabulate import tabulate
 from astribot_sdk import Astribot
+
+
+# Map each body-part name to the Astribot attribute that returns it, so the
+# printed dict can be copy-pasted back into code as, e.g.,
+# {astribot.torso_name: [...], ...} and fed directly to move_joints_position.
+_NAME_TO_ATTR = {
+    "astribot_head": "head_name",
+    "astribot_torso": "torso_name",
+    "astribot_arm_left": "arm_left_name",
+    "astribot_arm_right": "arm_right_name",
+    "astribot_gripper_left": "effector_left_name",
+    "astribot_gripper_right": "effector_right_name",
+    "astribot_chassis": "chassis_name",
+}
+
+
+def format_result_dict(title, part_names, values):
+    """Format one metric as a copy-pasteable Python dict literal.
+
+    Each line is ``astribot.<name>_name: [v0, v1, ...],`` so the block can be
+    pasted straight into code and passed to motion APIs like
+    ``move_joints_position``.
+
+    Args:
+        title: Comment header describing the metric and its unit.
+        part_names: Body-part names, one per row.
+        values: List of per-part value lists.
+
+    Returns:
+        A formatted multi-line string.
+    """
+    # Center the title in a fixed-width banner so every header line is the
+    # same length regardless of title text.
+    banner_width = 44
+    header = f" {title} ".center(banner_width, "=")
+    out = [header, "{"]
+    for name, vals in zip(part_names, values):
+        key = f"astribot.{_NAME_TO_ATTR[name]}" if name in _NAME_TO_ATTR else repr(name)
+        formatted = ", ".join(f"{v:.4f}" for v in vals)
+        out.append(f"    {key:<28}: [{formatted}],")
+    out.append("}")
+    return "\n".join(out)
+
 
 if __name__ == '__main__':
     # Connect astribot
-    astribot = Astribot()
-    current_joints_position = astribot.get_current_joints_position()
-    desired_joints_position = astribot.get_desired_joints_position()
-    current_joints_velocity = astribot.get_current_joints_velocity()
-    desired_joints_velocity = astribot.get_desired_joints_velocity()
-    current_joints_torque = astribot.get_current_joints_torque()
-    desired_joints_torque = astribot.get_desired_joints_torque()
+    astribot = Astribot(node_name="example101")
+    names = astribot.whole_body_names
 
-    headers = ["Astribot parts' name", "1st joint current position", "2nd joint current position", "3rd joint current position", 
-               "4th joint current position", "5th joint current position", "6th joint current position", "7th joint current position"]
-    current_position_table = []
-    for i in range(len(astribot.whole_body_names)):
-        current_position_table.append([astribot.whole_body_names[i]] + current_joints_position[i])
-    print(tabulate(current_position_table, headers=headers, tablefmt="grid"))
+    # Units: position 'rad', velocity 'rad/s', torque 'Nm'
+    metrics = [
+        ("current joints position [rad]", astribot.get_current_joints_position()),
+        ("desired joints position [rad]", astribot.get_desired_joints_position()),
+        ("current joints velocity [rad/s]", astribot.get_current_joints_velocity()),
+        ("desired joints velocity [rad/s]", astribot.get_desired_joints_velocity()),
+        ("current joints torque [Nm]", astribot.get_current_joints_torque()),
+        ("desired joints torque [Nm]", astribot.get_desired_joints_torque()),
+    ]
+    for title, values in metrics:
+        print("\n" + format_result_dict(title, names, values))
 
-    headers = ["Astribot parts' name", "1st joint desired position", "2nd joint desired position", "3rd joint desired position", 
-               "4th joint desired position", "5th joint desired position", "6th joint desired position", "7th joint desired position"]
-    desired_position_table = []
-    for i in range(len(astribot.whole_body_names)):
-        desired_position_table.append([astribot.whole_body_names[i]] + desired_joints_position[i])
-    print(tabulate(desired_position_table, headers=headers, tablefmt="grid"))
-
-    headers = ["Astribot parts' name", "1st joint current velocity", "2nd joint current velocity", "3rd joint current velocity", 
-               "4th joint current velocity", "5th joint current velocity", "6th joint current velocity", "7th joint current velocity"]
-    current_velocity_table = []
-    for i in range(len(astribot.whole_body_names)):
-        current_velocity_table.append([astribot.whole_body_names[i]] + current_joints_velocity[i])
-    print(tabulate(current_velocity_table, headers=headers, tablefmt="grid"))
-
-    headers = ["Astribot parts' name", "1st joint desired velocity", "2nd joint desired velocity", "3rd joint desired velocity", 
-               "4th joint desired velocity", "5th joint desired velocity", "6th joint desired velocity", "7th joint desired velocity"]
-    desired_velocity_table = []
-    for i in range(len(astribot.whole_body_names)):
-        desired_velocity_table.append([astribot.whole_body_names[i]] + desired_joints_velocity[i])
-    print(tabulate(desired_velocity_table, headers=headers, tablefmt="grid"))
-
-    headers = ["Astribot parts' name", "1st joint current torque", "2nd joint current torque", "3rd joint current torque", 
-               "4th joint current torque", "5th joint current torque", "6th joint current torque", "7th joint current torque"]
-    current_torque_table = []
-    for i in range(len(astribot.whole_body_names)):
-        current_torque_table.append([astribot.whole_body_names[i]] + current_joints_torque[i])
-    print(tabulate(current_torque_table, headers=headers, tablefmt="grid"))
-
-    headers = ["Astribot parts' name", "1st joint desired torque", "2nd joint desired torque", "3rd joint desired torque", 
-               "4th joint desired torque", "5th joint desired torque", "6th joint desired torque", "7th joint desired torque"]
-    desired_torque_table = []
-    for i in range(len(astribot.whole_body_names)):
-        desired_torque_table.append([astribot.whole_body_names[i]] + desired_joints_torque[i])
-    print(tabulate(desired_torque_table, headers=headers, tablefmt="grid"))
+    astribot.logger.info("Example 101 finished")

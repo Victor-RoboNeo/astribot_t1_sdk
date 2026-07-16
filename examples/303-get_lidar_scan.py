@@ -34,7 +34,7 @@ Setup note:
 import threading
 import time
 
-from astribot_sdk import AstribotLidar
+from astribot_sdk import AstribotLidar, logger
 
 
 class LidarStatistics:
@@ -113,7 +113,7 @@ def main():
     # configuration (xfer_format, ip_topic_map, frequency, etc.) is
     # decided entirely by the meta -- the SDK passes no parameters.
     if not lidar.activate_lidar():
-        print("Failed to activate lidar, check supervisor + meta_lidar_driver")
+        logger.info("Failed to activate lidar, check supervisor + meta_lidar_driver")
         return
 
     print("Lidar info from server:")
@@ -126,28 +126,28 @@ def main():
     pcd_handle = lidar.register_pointcloud_callback("front", on_pointcloud)
     imu_handle = lidar.register_imu_callback("front", on_imu)
 
-    print("\nWaiting for first frame (timeout=10s)...")
+    logger.info("Waiting for first frame (timeout=10s)...")
     if not lidar.wait_for_first_pointcloud("front", timeout=10.0):
-        print("No PCD frame within 10s. Is the lidar online?")
+        logger.info("No PCD frame within 10s. Is the lidar online?")
         lidar.deactivate_lidar()
         return
 
     # Polling pattern -- pull the latest cached frame whenever you want.
     pcd = lidar.get_latest_pointcloud("front")
     print(
-        f"\nLatest PCD: shape={pcd.shape}, dtype={pcd.dtype}, "
+        f"Latest PCD: shape={pcd.shape}, dtype={pcd.dtype}, "
         f"x range=[{pcd[:,0].min():.2f}, {pcd[:,0].max():.2f}]"
     )
 
     # Run for ~10s and let the callbacks print stats.
-    print("\nStreaming for 10s (Ctrl+C to stop)...\n")
+    logger.info("Streaming for 10s (Ctrl+C to stop)...")
     try:
         time.sleep(10.0)
     except KeyboardInterrupt:
         pass
 
     print(
-        f"\nTotal PCD frames: {lidar.frame_count}, "
+        f"Total PCD frames: {lidar.frame_count}, "
         f"IMU samples: {lidar.imu_count}"
     )
 
@@ -156,6 +156,7 @@ def main():
     lidar.unregister_imu_callback(imu_handle)
     lidar.deactivate_lidar()
     lidar.shutdown()
+    logger.info("Example 303 finished")
 
 
 if __name__ == "__main__":

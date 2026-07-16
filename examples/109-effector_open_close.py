@@ -31,7 +31,7 @@ if __name__ == '__main__':
     # Connect astribot
     freq = 250.0    # Control frequency of robot (in Hz)
     dt = 1.0 / freq
-    astribot = Astribot()
+    astribot = Astribot(node_name="example109")
 
     for idx in range(4):
         if idx % 2 == 0:
@@ -43,3 +43,5 @@ if __name__ == '__main__':
             astribot.open_effector(names=astribot.effector_names, duration=1.0)
 
         time.sleep(1.0)
+
+    astribot.logger.info("Example 109 finished")
