@@ -116,7 +116,7 @@ python my_first_demo.py
 ### 操作清单（按顺序）
 
 1. 上电：机器人主开关 → 电源稳定后绿灯亮
-2. 上驱动：跑 `python examples/000_robot_operations.py` 中的 `power_on / activate_robot`
+2. 上驱动：跑 `python examples/300-robot_operations.py` 中的 `power_on / activate_driver`
 3. 回零位：`bot.move_to_home()`
 4. 开始作业
 

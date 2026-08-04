@@ -1,7 +1,5 @@
 # Astribot SDK
 
-> **完整在线文档**：<http://10.11.106.109:8000/>（局域网 MVP，公司内网可访问）
-
 > Astribot S1 / T1 等机型的统一控制 SDK 客户发布仓库。
 
 每次 SDK 发版，构建好的 wheel 会打包成 zip 作为 GitHub Release 资产挂在本仓库；本仓库本体只保存文档源（`docs/`）和示例。
@@ -73,25 +71,26 @@ print(bot.get_current_joints_position())
 bot.release_control()
 ```
 
-更详细的代码模式见在线文档 [操作指南](http://10.11.106.109:8000/docs/zh/howto.html)。
+更详细的代码模式见 [操作指南](docs/zh/howto.md)。
 
 ---
 
 ## 文档导航
 
-完整文档在线版：<http://10.11.106.109:8000/>（右上角"地球"按钮可切换中 / 英）。GitHub 仓库内 `docs/zh/` 是同一份内容的 markdown 源，可直接在 GitHub 网页浏览。
+文档以 markdown 形式随仓库分发，可直接在 GitHub 网页浏览。中文为当前唯一完整版本，英文版正在准备中。
 
-| 我想... | 在线文档章节 | 仓库源文件 |
-|---|---|---|
-| 了解 SDK 定位与授权说明 | [前言](http://10.11.106.109:8000/docs/zh/about.html) | [docs/zh/about.md](docs/zh/about.md) |
-| 装好 SDK 跑通第一个程序 | [快速入门](http://10.11.106.109:8000/docs/zh/getting_started.html) | [docs/zh/getting_started.md](docs/zh/getting_started.md) |
-| 理解控制权 / 坐标系 / WBC | [核心概念](http://10.11.106.109:8000/docs/zh/concepts.html) | [docs/zh/concepts.md](docs/zh/concepts.md) |
-| 写应用、查代码模式 | [操作指南](http://10.11.106.109:8000/docs/zh/howto.html) | [docs/zh/howto.md](docs/zh/howto.md) |
-| 报错排查 / 异常处理 | [错误处理与故障排查](http://10.11.106.109:8000/docs/zh/troubleshooting.html) | [docs/zh/troubleshooting.md](docs/zh/troubleshooting.md) |
-| 升级与版本兼容 | [升级与版本兼容](http://10.11.106.109:8000/docs/zh/upgrade.html) | [docs/zh/upgrade.md](docs/zh/upgrade.md) |
-| 完整 API 签名与参数 | [API 参考](http://10.11.106.109:8000/api/index.html) | （自动生成，无源 markdown） |
-| 浏览全部示例代码 | --- | [examples/](examples/) |
-| 看新版本改了什么 | --- | [CHANGELOG.md](CHANGELOG.md) |
+| 我想... | 文档 |
+|---|---|
+| 了解 SDK 定位与授权说明 | [前言](docs/zh/about.md) |
+| 装好 SDK 跑通第一个程序 | [快速入门](docs/zh/getting_started.md) |
+| 理解控制权 / 坐标系 / WBC | [核心概念](docs/zh/concepts.md) |
+| 写应用、查代码模式 | [操作指南](docs/zh/howto.md) |
+| 报错排查 / 异常处理 | [错误处理与故障排查](docs/zh/troubleshooting.md) |
+| 升级与版本兼容 | [升级与版本兼容](docs/zh/upgrade.md) |
+| 浏览全部示例代码 | [examples/](examples/) |
+| 看新版本改了什么 | [CHANGELOG.md](CHANGELOG.md) |
+
+完整 API 签名与参数：SDK 内每个公开方法都带 docstring，用 `help(bot.move_to_home)` 或 IDE 跳转查看。
 
 ---
 
@@ -100,8 +99,9 @@ bot.release_control()
 - **整机运动控制**：关节空间、笛卡尔空间、末端执行器、轨迹回放
 - **状态查询**：关节位置/速度/扭矩、笛卡尔位姿、自碰撞最近点
 - **运动学**：正向 / 逆向运动学，支持全身约束
-- **传感器**：相机图像、激光雷达扫描、音频播放/录制
+- **传感器**：相机彩色/深度图、激光雷达点云与 IMU、音频播放与录制
 - **输入设备**：手柄（Xbox / 通用 joystick）
+- **运维操作**：上下电、驱动激活、状态查询
 - **多客户端协作**：通过控制权租约机制管理多 client
 
 每类能力对应一组示例，用 `astribot-examples list` 列出全部清单。

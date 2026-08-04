@@ -158,34 +158,48 @@ bot.release_control(lease)
 
 子模块是除主类 `Astribot` 之外的独立功能入口，每个模块管一类外设/资源，可以单独 import、单独实例化。**仿真模式下不支持子模块**，仅在真机环境可用。
 
-### AstribotOps —— 机器人电源 / 驱动 / 制动
+### AstribotOps —— 机器人电源 / 驱动 / 状态
 
 用于做机器人开关机和驱动激活。日常运动控制不需要它，只在程序启动初次接入机器人时调一次，或在故障恢复流程里调。
 
 ```python
 from astribot_sdk import AstribotOps
 ops = AstribotOps()
-ops.power_on()           # 上电
-ops.activate_robot()     # 激活驱动（之后才能 acquire_control + 发运动指令）
-ops.brake_release()      # 松刹车
-ops.brake_engage()       # 抱刹（停机维护时用）
+ops.power_on()             # 上电
+ops.activate_driver()      # 激活驱动（之后才能 acquire_control + 发运动指令）
+
+status = ops.get_robot_status()    # 整机状态
+ctrl = ops.get_control_status()    # 控制状态
+
+ops.deactivate_driver()
 ops.power_off()
 ```
 
-完整流程参考 `examples/000_robot_operations.py`。
+`subscribe_control_status(callback)` 可持续订阅控制状态变化。完整流程参考
+`examples/300-robot_operations.py`。
 
 ### AstribotCamera —— 相机图像
 
-封装机器人头部 / 胸部相机的图像获取。返回 numpy ndarray，可直接喂给 OpenCV / 视觉算法。多个相机时通过 `name=` 选择。
+封装机器人头部 / 胸部相机的图像获取。返回 numpy ndarray，可直接喂给 OpenCV / 视觉算法。多个相机时通过 `camera_name` 选择。
 
 ```python
 from astribot_sdk import AstribotCamera
 cam = AstribotCamera()
-img = cam.get_image()         # 默认 head_stereo
-img = cam.get_image(name="head_left")
+cam.activate_camera()                    # 启动图像流（首次必须调）
+
+names = cam.camera_names                 # 列出可用相机
+img = cam.get_color(names[0])            # 彩色图 ndarray
+depth = cam.get_depth(names[0])          # 深度图
+alls = cam.get_all_color()               # 一次拿所有相机的彩色图
+
+# 或注册回调持续接收
+handle = cam.register_image_callback(lambda name, msg, img: print(name, img.shape))
+cam.unregister_callback(handle)
+cam.deactivate_camera()
 ```
 
-参考 `examples/300-get_images.py` 单帧获取，`310-stitch_images.py` 双目拼接。
+`wait_for_frame(timeout)` 可阻塞等第一帧到达。参考 `examples/301-get_images.py`
+单帧获取，`302-stitch_images.py` 双目拼接。
 
 ### AstribotLidar —— 激光雷达点云
 
@@ -218,38 +232,59 @@ lidar.deactivate_lidar()
 ```python
 from astribot_sdk import AstribotAudio
 audio = AstribotAudio()
-audio.play(audio_data)              # 播放（PCM / wav 字节流）
-samples = audio.record(duration=1.0) # 录 1 秒
+audio.activate_audio()                          # 启动音频链路（首次必须调）
+
+info = audio.get_audio_info()                   # 采样率 / 通道数等参数
+samples = audio.get_microphone_duration(1.0)    # 录 1 秒麦克风数据
+audio.pub_speaker_duration(samples)             # 播放一段音频
+
+audio.deactivate_audio()
 ```
 
-参考 `examples/302-get_and_play_audio.py`。
+需要流式收发时用 `get_microphone_realtime()` 与 `pub_speaker_realtime()`。
+参考 `examples/304-get_and_play_audio.py`。
 
 ### AstribotJoy —— 通用游戏手柄
 
-读取插在客户端 PC 上的标准 USB / 蓝牙手柄输入，常用于遥操作、调试时手控底盘 / 机械臂。返回原始模拟轴和按钮值，按键映射由用户根据实际手柄决定。
+读取插在客户端 PC 上的标准 USB / 蓝牙手柄输入，常用于遥操作、调试时手控底盘 / 机械臂。返回按名字索引的轴与按钮状态，按键映射由用户根据实际手柄决定。
 
 ```python
 from astribot_sdk import AstribotJoy
 joy = AstribotJoy()
-axes = joy.get_axes()        # List[float]，每个轴 -1.0 ~ 1.0
-buttons = joy.get_buttons()  # List[bool]
+joy.activate_joy()                          # 启动手柄数据流（首次必须调）
+
+axes = joy.get_axes_value_dict()            # Dict[str, float]，每个轴 -1.0 ~ 1.0
+buttons = joy.get_all_button_state_dict()   # Dict[str, ButtonState]
+state = joy.get_joy_state_dict()            # 轴 + 按钮的完整快照
+
+joy.deactivate_joy()
 ```
 
-参考 `examples/320-joy_read_axes.py`、`321-joy_read_buttons.py`。
+`flag_soft_emergency_stop()` 查询手柄软急停是否被触发，遥操作循环里应当每周期检查。
+参考 `examples/305-joy_read.py`。
 
-### XboxController —— Xbox 手柄专用封装
+### XboxController —— 底盘遥操作封装
 
-针对 Xbox 手柄做了按键命名（A/B/X/Y、LT/RT、左右摇杆等），免去自己查映射表。底盘遥操作用得最多。
+建立在 `AstribotJoy` 之上的高层封装，把 Xbox 手柄摇杆直接映射成底盘速度指令，省掉自己读轴、做死区和缩放的工作：
+
+- 左摇杆 Y -> 前进 / 后退线速度（x）
+- 左摇杆 X -> 左右平移线速度（y）
+- 右摇杆 X -> 转向角速度（yaw）
 
 ```python
 from astribot_sdk import XboxController
 xbox = XboxController()
-if xbox.button_a():
-    bot.move_to_home()
-lx, ly = xbox.left_stick()        # -1.0 ~ 1.0
+
+vel = xbox.get_vel()          # np.ndarray [vx, vy, wz]，数据超时自动归零
+if not xbox.no_data():        # 确认手柄仍在上报
+    bot.set_joints_position(["chassis"], [vel.tolist()])
+
+xbox.shutdown()
 ```
 
-底盘 joy 控制完整 demo：`examples/202-chassis_joy_control_local.py`、`203-chassis_joy_control_global.py`。
+线速度 / 角速度的缩放系数在构造时传入。需要读原始轴或按钮时用 `xbox.joy`
+拿到底层 `AstribotJoy` 实例。底盘 joy 控制完整 demo：
+`examples/202-chassis_joy_control_local.py`、`203-chassis_joy_control_global.py`。
 
 ## 应用骨架
 
@@ -310,7 +345,10 @@ while bot.ok():
 
 ## 多客户端协作
 
-`examples/401-control_demo_user_a.py` 和 `402-control_demo_user_b.py` 演示两个客户端争用控制权。两个终端分别跑可见控制权协调过程。
+多个客户端同时接入同一台机器人时，靠控制权租约协调：先 `acquire_control` 拿到目标
+部件的租约才能发运动指令，用完 `release_control` 交还。高优先级客户端可以抢占低优先
+级持有的租约，被抢占方的后续写操作会抛异常。语义与优先级取值见
+[Concepts -- 控制权机制](concepts.md#控制权机制)。
 
 ## 轨迹回放
 

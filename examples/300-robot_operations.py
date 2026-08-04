@@ -30,9 +30,7 @@ def main():
 [2] Power OFF
 [3] Activate Driver
 [4] Deactivate Driver
-[5] Brake Release
-[6] Brake Engage
-[7] Get Robot Status
+[5] Get Robot Status
 [q] Quit
 """
 
@@ -57,14 +55,6 @@ def main():
             result = ops.deactivate_driver()
             print(f"Result: {result}")
         elif choice == "5":
-            print("Releasing brake...")
-            result = ops.brake_release()
-            print(f"Result: {result}")
-        elif choice == "6":
-            print("Engaging brake...")
-            result = ops.brake_engage()
-            print(f"Result: {result}")
-        elif choice == "7":
             result = ops.get_robot_status()
             print(f"Status: {result}")
         elif choice == "q":
