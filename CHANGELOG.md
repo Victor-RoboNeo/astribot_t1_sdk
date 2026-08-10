@@ -25,7 +25,7 @@
 
 ### Fixed
 
-## [v3.1.2] - 2026-08-05
+## [v3.1.3] - 2026-08-10
 ### Changed
 - 安装方式调整：不再使用 `install.sh` 脚本。改为在 Releases 页下载对应平台的
   `astribot_sdk-<版本>-cp310-linux_<arch>.zip`，解压后 `pip install ./*.whl`。
